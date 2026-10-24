@@ -20,7 +20,7 @@
     "name": "नवरदेव स्पेशल डिझायनर कलेक्शन (Groom Special Collection)",
     "category": "नवरदेव फेटा",
     "description": "सिल्व्हर, गोल्डन आणि स्काय-ब्लू शेड्समधील नवरदेवासाठी हाताने तयार केलेले खास डिझायनर फेटे.",
-    "price": 0,
+    "price": 1500,
     "image": "images/navardev-collection-set.jpg"
   },
   {
@@ -28,7 +28,7 @@
     "name": "क्लासिक ऑफ-व्हाईट व रेड बॉर्डर फेटा (Classic Off-White & Red Border Feta)",
     "category": "नवरदेव फेटा",
     "description": "शेरवानीवर खुलून दिसणारा शांत ऑफ-व्हाईट रंग, लाल व सोनेरी सिक्विन बॉर्डर, मोर डिझाईन ब्रोच आणि पांढरा तुरा.",
-    "price": 0,
+    "price": 2000,
     "image": "images/navardev-offwhite-red.jpg"
   },
   {
@@ -36,7 +36,7 @@
     "name": "रॉयल सिल्व्हर ब्रोकेड फेटा (Royal Silver Brocade Feta)",
     "category": "नवरदेव फेटा",
     "description": "चकचकीत सिल्व्हर ब्रोकेड कापड, वाईन वेलव्हेट बॉर्डरवर जरीकाम, माणिक खडा कलगी आणि मोत्यांची सर.",
-    "price": 0,
+    "price": 2000,
     "image": "images/navardev-silver-brocade.jpg"
   },
   {
