@@ -164,7 +164,7 @@
     }
   </style>
 </head>
-<body>
+<body data-page="home">
 
   <!-- इन-ॲप भाषा बदलण्याचे बटन्स -->
   <div class="lang-bar">
@@ -192,46 +192,13 @@
     </div>
   </header>
 
-  <!-- Banner Section -->
+  <div id="siteNav"></div>
+
   <section class="hero">
     <h2 data-i18n="heroTitle">लग्नसराई, सण-उत्सव आणि शुभकार्यासाठी फेटे उपलब्ध!</h2>
     <p data-i18n="heroSub">नवरदेवाचा स्पेशल मेकअप व फेटा प्रत्यक्ष जागेवर येऊन बांधून मिळेल.</p>
-    <a href="#products" class="btn-main" data-i18n="heroBtn">आमची उत्पादने पहा</a>
+    <a href="products.html" class="btn-main" data-i18n="heroBtn">आमची उत्पादने पहा</a>
   </section>
-
-  <!-- Products Section -->
-  <section class="products-section" id="products">
-    <h2 class="title" data-i18n="productsTitle">आमचे खास फेटे</h2>
-
-    <!-- नवीन कॅटेगरी फिल्टर बटन्स -->
-    <div class="filter-container">
-      <button class="filter-btn active" onclick="filterFetas('all', this)" data-i18n="filterAll">सर्व फेटे (All)</button>
-      <button class="filter-btn" onclick="filterFetas('नवरदेव फेटा', this)" data-i18n="filterGroom">नवरदेव फेटा</button>
-      <button class="filter-btn" onclick="filterFetas('पुढारी / वऱ्हाडी फेटा', this)" data-i18n="filterGuest">पुढारी / वऱ्हाडी फेटा</button>
-    </div>
-
-    <div class="loc-box">
-      <p data-i18n="locHint">ऑर्डर देण्याआधी लोकेशन जोडा, म्हणजे आम्हाला तुमच्या ठिकाणी पोहोचणे सोपे होईल.</p>
-      <button type="button" class="loc-btn" onclick="getMyLocation()" data-i18n="locBtn">📍 माझे लोकेशन जोडा</button>
-      <div class="loc-status"></div>
-    </div>
-
-    <div class="search-box">
-      <input type="search" id="searchInput" placeholder="फेटा शोधा (उदा. मरून, पिंक)" oninput="searchFetas(this.value)">
-    </div>
-
-    <div class="product-grid" id="productGrid">
-      <!-- उत्पादने JavaScript द्वारे येथे दिसतील -->
-    </div>
-  </section>
-
-  <!-- फोटो गॅलरी -->
-  <section class="extra-section">
-    <h2 class="title" data-i18n="galleryTitle">फोटो गॅलरी</h2>
-    <div class="gallery-grid" id="galleryGrid"></div>
-  </section>
-
-  <!-- नवीन विभाग १: स्पेशल वेडिंग पॅकेजेस -->
   <section class="extra-section" style="background-color: #fff8f0;">
     <h2 class="title" data-i18n="pkgMainTitle">स्पेशल लग्न पॅकेजेस (Wedding Packages)</h2>
     <div class="extra-grid">
@@ -252,8 +219,6 @@
       </div>
     </div>
   </section>
-
-  <!-- नवीन विभाग २: आमची वैशिष्ट्ये -->
   <section class="extra-section">
     <h2 class="title" data-i18n="whyMainTitle">आमची वैशिष्ट्ये (Why Choose Us?)</h2>
     <div class="extra-grid">
@@ -274,77 +239,17 @@
       </div>
     </div>
   </section>
-
-  <!-- ग्राहकांचे अभिप्राय (script.js मधली REVIEWS यादी रिकामी असल्यास लपते) -->
   <section class="extra-section" id="reviewsSection" style="display:none;">
     <h2 class="title" data-i18n="reviewsTitle">आमचे ग्राहक काय म्हणतात</h2>
     <div class="extra-grid" id="reviewsGrid"></div>
   </section>
-
-  <!-- WhatsApp ग्रुप (script.js मध्ये लिंक टाकल्यावरच दिसतो) -->
-  <section class="extra-section" id="groupSection" style="display:none;">
-    <h2 class="title" data-i18n="groupTitle">आमच्या WhatsApp ग्रुपमध्ये सामील व्हा</h2>
-    <a id="groupBtn" class="btn-wa" href="#" target="_blank" rel="noopener" style="font-size:18px;padding:14px 28px;">
-      <i class="fab fa-whatsapp"></i> <span data-i18n="groupBtn">ग्रुप जॉईन करा</span>
-    </a>
+  <section class="extra-section" id="followSection">
+    <h2 class="title" data-i18n="followTitle">आम्हाला फॉलो करा</h2>
+    <div class="social-links big"></div>
   </section>
 
-  <!-- नवीन विभाग ३: झटपट WhatsApp बुकिंग फॉर्म -->
-  <section class="extra-section" style="background-color: #fdf2f2;">
-    <h2 class="title" data-i18n="bookMainTitle">झटपट बुकिंग / चौकशी करा</h2>
-    <div class="booking-box">
-      <form onsubmit="sendBookingToWhatsApp(event)">
-        <div class="form-group">
-          <label data-i18n="lblName">तुमचे नाव (Your Name):</label>
-          <input type="text" id="custName" placeholder="उदा. राहुल पाटील" required>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblVillage">गाव / ठिकाण (Village / City):</label>
-          <input type="text" id="custVillage" placeholder="उदा. कळमनुरी" required>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblDate">कार्यक्रमाची तारीख (Event Date):</label>
-          <input type="date" id="eventDate" required>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblService">कशासाठी ऑर्डर करायची आहे?</label>
-          <select id="serviceType">
-            <option value="नवरदेव फेटा व मेकअप" data-i18n="opt1">नवरदेव फेटा व मेकअप</option>
-            <option value="फक्त नवरदेव फेटा" data-i18n="opt2">फक्त नवरदेव फेटा</option>
-            <option value="वऱ्हाडी / पुढारी फेटे (Bulk Order)" data-i18n="opt3">वऱ्हाडी / पुढारी फेटे (एकत्रित ऑर्डर)</option>
-            <option value="नवरदेव + वऱ्हाडी फेटे पूर्ण पॅकेज" data-i18n="opt4">नवरदेव + वऱ्हाडी फेटे पूर्ण पॅकेज</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label data-i18n="lblQty">अंदाजे किती फेटे हवे आहेत?</label>
-          <input type="number" id="fetaQty" placeholder="उदा. 1 किंवा 50" min="1" required>
-        </div>
-        <div class="form-group" style="text-align:center;">
-          <button type="button" class="loc-btn" onclick="getMyLocation()" data-i18n="locBtn">📍 माझे लोकेशन जोडा</button>
-          <div class="loc-status"></div>
-        </div>
-        <button type="submit" class="submit-wa-btn">
-          <i class="fab fa-whatsapp"></i> <span data-i18n="bookSubmitBtn">WhatsApp वर बुकिंग पाठवा</span>
-        </button>
-      </form>
-    </div>
-  </section>
 
-  <!-- नकाशा -->
-  <section class="extra-section">
-    <h2 class="title" data-i18n="mapTitle">आमचा पत्ता (नकाशा)</h2>
-    <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-      src="https://www.google.com/maps?q=Ghoda+Kalamnuri+Hingoli&output=embed"></iframe>
-  </section>
 
-  <!-- फोटो झूम पॉप-अप (Image Lightbox) -->
-  <div id="imageLightbox" class="lightbox-modal" onclick="closeLightbox()">
-    <span class="lightbox-close">&times;</span>
-    <img id="lightboxImg" src="" alt="Feta Zoom">
-    <div id="lightboxCaption"></div>
-  </div>
-
-  <!-- Contact & Footer -->
   <footer class="footer">
     <h3 data-i18n="contactTitle">संपर्क केंद्र</h3>
     <p id="addressText"><i class="fas fa-map-marker-alt"></i> पत्ता: घोडा, ता. कळमनुरी, जि. हिंगोली</p>
@@ -357,34 +262,10 @@
         <i class="fas fa-location-arrow"></i> <span data-i18n="mapBtn">Google Map वर पत्ता पहा</span>
       </a>
     </div>
+    <div class="social-links"></div>
     <p class="copy" data-i18n="copy">© २०२६ नंदकुमार फेटेवाले. सर्व हक्क राखीव.</p>
   </footer>
 
   <script src="script.js"></script>
-
-  <!-- बुकिंग फॉर्म व फोटो झूम -->
-  <script>
-    function sendBookingToWhatsApp(event) {
-      event.preventDefault();
-      const v = id => document.getElementById(id).value;
-      const msg = "नमस्कार नंदकुमार फेटेवाले,\nमला फेट्याची ऑर्डर/चौकशी करायची आहे:\n\n" +
-        "*नाव:* " + v('custName') + "\n*गाव:* " + v('custVillage') + "\n*तारीख:* " + v('eventDate') +
-        "\n*सेवा:* " + v('serviceType') + "\n*एकूण फेटे:* " + v('fetaQty') +
-        (userLoc ? "\n*लोकेशन:* " + userLoc : "");
-      window.open("https://wa.me/919766114461?text=" + encodeURIComponent(msg), '_blank');
-    }
-
-    document.addEventListener('click', function (e) {
-      if (e.target && e.target.tagName === 'IMG' && e.target.closest('#productGrid, #galleryGrid')) {
-        document.getElementById('imageLightbox').style.display = 'flex';
-        document.getElementById('lightboxImg').src = e.target.src;
-        document.getElementById('lightboxCaption').innerText = e.target.alt || '';
-      }
-    });
-
-    function closeLightbox() {
-      document.getElementById('imageLightbox').style.display = 'none';
-    }
-  </script>
 </body>
 </html>

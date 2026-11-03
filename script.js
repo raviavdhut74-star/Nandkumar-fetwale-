@@ -688,3 +688,70 @@ document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
 });
   
+
+/* ================= बहु-पेज सपोर्ट, नेव्हिगेशन, सोशल लिंक्स ================= */
+
+// ★ इथे तुमच्या खऱ्या लिंक्स टाका (रिकाम्या ठेवल्यास बटन दिसणार नाही)
+const INSTAGRAM_LINK = "";   // उदा. "https://www.instagram.com/तुमचे_अकाउंट"
+const YOUTUBE_LINK   = "";   // उदा. "https://www.youtube.com/@तुमचे_चॅनेल"
+
+Object.assign(i18n.mr, { navHome: "मुख्य पान", navProducts: "फेटे", navGallery: "गॅलरी", navContact: "संपर्क / बुकिंग", followTitle: "आम्हाला फॉलो करा" });
+Object.assign(i18n.hi, { navHome: "होम", navProducts: "फेंटे", navGallery: "गैलरी", navContact: "संपर्क / बुकिंग", followTitle: "हमें फॉलो करें" });
+Object.assign(i18n.en, { navHome: "Home", navProducts: "Turbans", navGallery: "Gallery", navContact: "Contact / Booking", followTitle: "Follow Us" });
+Object.assign(i18n.te, { navHome: "హోమ్", navProducts: "ఫేటాలు", navGallery: "గ్యాలరీ", navContact: "సంప్రదించండి / బుకింగ్", followTitle: "మమ్మల్ని ఫాలో అవ్వండి" });
+
+function renderNav() {
+  const el = document.getElementById("siteNav");
+  if (!el) return;
+  const page = document.body.dataset.page;
+  const items = [
+    ["home", "index.html", "fa-home", "navHome", "मुख्य पान"],
+    ["products", "products.html", "fa-store", "navProducts", "फेटे"],
+    ["gallery", "gallery.html", "fa-images", "navGallery", "गॅलरी"],
+    ["contact", "contact.html", "fa-phone-alt", "navContact", "संपर्क / बुकिंग"]
+  ];
+  el.innerHTML = '<nav class="site-nav">' + items.map(i =>
+    `<a href="${i[1]}" class="${page === i[0] ? "active" : ""}"><i class="fas ${i[2]}"></i> <span data-i18n="${i[3]}">${i[4]}</span></a>`
+  ).join("") + "</nav>";
+}
+
+function renderSocial() {
+  const links = [];
+  if (INSTAGRAM_LINK) links.push(`<a class="social-btn insta" href="${esc(INSTAGRAM_LINK)}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>`);
+  if (YOUTUBE_LINK) links.push(`<a class="social-btn yt" href="${esc(YOUTUBE_LINK)}" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> YouTube</a>`);
+  document.querySelectorAll(".social-links").forEach(box => box.innerHTML = links.join(""));
+  if (!links.length) {
+    document.querySelectorAll(".social-links").forEach(b => b.style.display = "none");
+    const fs = document.getElementById("followSection");
+    if (fs) fs.style.display = "none";
+  }
+}
+
+renderNav();
+renderSocial();
+
+// बुकिंग फॉर्म (contact.html)
+function sendBookingToWhatsApp(event) {
+  event.preventDefault();
+  const v = id => document.getElementById(id).value;
+  const msg = "नमस्कार नंदकुमार फेटेवाले,\nमला फेट्याची ऑर्डर/चौकशी करायची आहे:\n\n" +
+    "*नाव:* " + v("custName") + "\n*गाव:* " + v("custVillage") + "\n*तारीख:* " + v("eventDate") +
+    "\n*सेवा:* " + v("serviceType") + "\n*एकूण फेटे:* " + v("fetaQty") +
+    (userLoc ? "\n*लोकेशन:* " + userLoc : "");
+  window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+// फोटो झूम (products.html, gallery.html)
+document.addEventListener("click", function (e) {
+  if (e.target && e.target.tagName === "IMG" && e.target.closest("#productGrid, #galleryGrid")) {
+    const lb = document.getElementById("imageLightbox");
+    if (!lb) return;
+    lb.style.display = "flex";
+    document.getElementById("lightboxImg").src = e.target.src;
+    document.getElementById("lightboxCaption").innerText = e.target.alt || "";
+  }
+});
+function closeLightbox() {
+  const lb = document.getElementById("imageLightbox");
+  if (lb) lb.style.display = "none";
+}
