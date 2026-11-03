@@ -692,7 +692,8 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ================= बहु-पेज सपोर्ट, नेव्हिगेशन, सोशल लिंक्स ================= */
 
 // ★ इथे तुमच्या खऱ्या लिंक्स टाका (रिकाम्या ठेवल्यास बटन दिसणार नाही)
-const INSTAGRAM_LINK = "https://www.instagram.com/nandkumarvitthalgaykwad";   // उदा. "https://www.instagram.com/तुमचे_अकाउंट"
+const INSTAGRAM_LINK = "https://www.instagram.com/nandkumar_fetewale?xtok=NjRnZ3pmcTJlMmRs";
+const FACEBOOK_LINK = "https://www.facebook.com/share/19bWDBpFfC/";
 const YOUTUBE_LINK   = "https://www.youtube.com/@nandkumar.fetewale..1985";   // उदा. "https://www.youtube.com/@तुमचे_चॅनेल"
 
 Object.assign(i18n.mr, { navHome: "मुख्य पान", navProducts: "फेटे", navGallery: "गॅलरी", navContact: "संपर्क / बुकिंग", followTitle: "आम्हाला फॉलो करा" });
@@ -718,6 +719,7 @@ function renderNav() {
 function renderSocial() {
   const links = [];
   if (INSTAGRAM_LINK) links.push(`<a class="social-btn insta" href="${esc(INSTAGRAM_LINK)}" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>`);
+  if (FACEBOOK_LINK) links.push(`<a class="social-btn fb" href="${esc(FACEBOOK_LINK)}" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i> Facebook</a>`);
   if (YOUTUBE_LINK) links.push(`<a class="social-btn yt" href="${esc(YOUTUBE_LINK)}" target="_blank" rel="noopener"><i class="fab fa-youtube"></i> YouTube</a>`);
   document.querySelectorAll(".social-links").forEach(box => box.innerHTML = links.join(""));
   if (!links.length) {
