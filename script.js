@@ -467,7 +467,7 @@ const i18n = {
 const WA_NUMBER = "919766114461";
 
 // तुमचा WhatsApp ग्रुप लिंक इथे टाका (उदा. "https://chat.whatsapp.com/XXXX"). रिकामी ठेवल्यास तो विभाग दिसणार नाही.
-const WHATSAPP_GROUP_LINK = "";
+const WHATSAPP_GROUP_LINK = "https://chat.whatsapp.com/IGsH04BKo0cJKjtEAlt9U3";
 
 // ग्राहकांचे खरे अभिप्राय इथे जोडा. रिकामे असल्यास विभाग दिसणार नाही.
 // उदा. { name: "राहुल पाटील", place: "कळमनुरी", text: "फेटा खूप सुंदर होता." }
@@ -692,8 +692,8 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ================= बहु-पेज सपोर्ट, नेव्हिगेशन, सोशल लिंक्स ================= */
 
 // ★ इथे तुमच्या खऱ्या लिंक्स टाका (रिकाम्या ठेवल्यास बटन दिसणार नाही)
-const INSTAGRAM_LINK = "";   // उदा. "https://www.instagram.com/तुमचे_अकाउंट"
-const YOUTUBE_LINK   = "";   // उदा. "https://www.youtube.com/@तुमचे_चॅनेल"
+const INSTAGRAM_LINK = "https://www.instagram.com/nandkumarvitthalgaykwad";   // उदा. "https://www.instagram.com/तुमचे_अकाउंट"
+const YOUTUBE_LINK   = "https://www.youtube.com/@nandkumar.fetewale..1985";   // उदा. "https://www.youtube.com/@तुमचे_चॅनेल"
 
 Object.assign(i18n.mr, { navHome: "मुख्य पान", navProducts: "फेटे", navGallery: "गॅलरी", navContact: "संपर्क / बुकिंग", followTitle: "आम्हाला फॉलो करा" });
 Object.assign(i18n.hi, { navHome: "होम", navProducts: "फेंटे", navGallery: "गैलरी", navContact: "संपर्क / बुकिंग", followTitle: "हमें फॉलो करें" });
