@@ -7,14 +7,17 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#b71c1c">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="feta.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 
 <header class="hero">
+  <div class="logo-container">
+    <img src="logo.png" alt="नंदकुमार फेटेवाले लोगो" class="app-logo">
+  </div>
   <h1>ॲडमिन पॅनेल</h1>
   <p class="tag">Admin Panel — Nandkumar Fetewale</p>
 </header>
@@ -49,7 +52,6 @@
   <section class="box">
     <h2>नवीन फेटा जोडा / Add New Feta</h2>
     <form id="uploadForm">
-      <!-- No "capture" attribute → phone offers BOTH Camera and Gallery -->
       <label class="file-pick" for="file" id="pickLabel">
         <span style="font-size:1.6rem">📷 🎬</span>
         <span>फोटो / व्हिडिओ निवडा</span>
@@ -94,7 +96,6 @@
     const m = $(id); m.textContent = text || ""; m.className = "msg" + (text ? " " + kind : "");
   }
 
-  /* ---------- Auth (NO sign-up anywhere: admins are created in Supabase dashboard) ---------- */
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault(); msg("loginMsg", "");
     $("loginBtn").disabled = true;
@@ -116,7 +117,6 @@
   sb.auth.getSession().then(({ data }) => applySession(data.session));
   sb.auth.onAuthStateChange((_evt, session) => applySession(session));
 
-  /* ---------- File picking + preview ---------- */
   let chosen = null;
   $("file").addEventListener("change", e => {
     const f = e.target.files[0]; chosen = null; $("preview").innerHTML = ""; show("preview", false);
@@ -133,11 +133,9 @@
     $("preview").appendChild(node); show("preview", true);
   });
 
-  /* ---------- Cloudinary unsigned upload with live progress (XHR gives upload progress) ---------- */
   function uploadToCloudinary(file, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      // "auto" lets Cloudinary detect image vs video
       xhr.open("POST", "https://api.cloudinary.com/v1_1/" + C.CLOUDINARY_CLOUD_NAME + "/auto/upload");
       xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
       xhr.onload = () => {
@@ -172,9 +170,8 @@
       const { error } = await sb.from("feta_posts").insert({
         feta_title: title,
         description_update: $("desc").value.trim() || null,
-        media_url: up.secure_url,                                   // secure_url from Cloudinary
-        media_type: up.resource_type === "video" ? "video" : "image" // 'image' | 'video'
-        // created_at is filled automatically by the database (default now())
+        media_url: up.secure_url,
+        media_type: up.resource_type === "video" ? "video" : "image"
       });
       if (error) throw error;
 
@@ -189,7 +186,6 @@
     }
   });
 
-  /* ---------- List + Delete ---------- */
   async function loadList() {
     const box = $("list");
     const { data, error } = await sb.from("feta_posts")
