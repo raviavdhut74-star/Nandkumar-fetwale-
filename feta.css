@@ -110,3 +110,18 @@ textarea{min-height:84px;resize:vertical}
 .row .meta span{font-size:.75rem;color:var(--muted)}
 .del{background:#e53935;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem}
 .hidden{display:none!important}
+/* Logo Styling for Header */
+.logo-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.app-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  object-fit: cover;
+  background: #fff;
+}
