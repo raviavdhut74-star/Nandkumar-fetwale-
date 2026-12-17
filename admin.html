@@ -2,177 +2,241 @@
 <html lang="mr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>नंदकुमार फेटेवाले - ॲडमिन पॅनेल</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .admin-box {
-      max-width: 600px;
-      margin: 30px auto;
-      padding: 20px;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    .admin-form input, .admin-form button {
-      width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 1rem;
-    }
-    .admin-form button {
-      background: #b71c1c;
-      color: #fff;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .admin-form button:hover {
-      background: #d32f2f;
-    }
-    .item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-    }
-    .del-btn {
-      background: #e53935;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ॲडमिन | नंदकुमार फेटेवाले</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#b71c1c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="feta.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 
-  <header class="header">
-    <h1>नंदकुमार फेटेवाले</h1>
-    <p>ॲडमिन कंट्रोल पॅनेल</p>
-  </header>
+<header class="hero">
+  <h1>ॲडमिन पॅनेल</h1>
+  <p class="tag">Admin Panel — Nandkumar Fetewale</p>
+</header>
 
-  <div class="admin-box" id="loginBox">
-    <h3>ॲडमिन लॉगिन</h3>
-    <input type="password" id="adminPass" placeholder="पासवर्ड टाका">
-    <button onclick="login()">लॉगिन करा</button>
-  </div>
+<div id="cfgWarn" class="box hidden">
+  <div class="msg err">⚠️ config.js मध्ये keys भरा. / Fill in keys in config.js (see SETUP_GUIDE.md).</div>
+</div>
 
-  <div class="admin-box" id="panelBox" style="display: none;">
-    <h3>नवीन फेटा / किंमत जोडा</h3>
-    <div class="admin-form">
-      <input type="text" id="photoName" placeholder="फोटोचे नाव (उदा. shahi-maroon.jpg)">
-      <input type="text" id="itemName" placeholder="फेट्याचे नाव (रिकामे ठेवल्यास आपोआप तयार होईल)">
-      <input type="text" id="itemPrice" placeholder="किंमत (उदा. ₹५०० / ऑर्डरनुसार)">
-      <select id="itemCategory" style="width:100%;padding:10px;margin:8px 0;border:1px solid #ccc;border-radius:6px;font-size:1rem;">
-        <option value="नवरदेव फेटा">नवरदेव फेटा</option>
-        <option value="पुढारी / वऱ्हाडी फेटा">पुढारी / वऱ्हाडी फेटा</option>
-      </select>
-      <button onclick="addProduct()">वेबसाइटवर जोडा</button>
+<!-- ================= LOGIN ================= -->
+<section id="loginView" class="box hidden">
+  <h2>लॉगिन / Login</h2>
+  <form id="loginForm" autocomplete="on">
+    <label for="email">ईमेल / Email</label>
+    <input type="email" id="email" autocomplete="username" required>
+    <label for="password">पासवर्ड / Password</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+    <button class="btn" id="loginBtn" type="submit">लॉगिन करा / Login</button>
+    <div id="loginMsg" class="msg"></div>
+  </form>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashView" class="hidden">
+
+  <section class="box">
+    <div class="topbar">
+      <div><b id="who" style="font-size:.9rem"></b></div>
+      <button class="btn ghost" id="logoutBtn" type="button">लॉगआउट / Logout</button>
     </div>
+  </section>
 
-    <hr style="margin: 20px 0;">
+  <section class="box">
+    <h2>नवीन फेटा जोडा / Add New Feta</h2>
+    <form id="uploadForm">
+      <!-- No "capture" attribute → phone offers BOTH Camera and Gallery -->
+      <label class="file-pick" for="file" id="pickLabel">
+        <span style="font-size:1.6rem">📷 🎬</span>
+        <span>फोटो / व्हिडिओ निवडा</span>
+        <small style="font-weight:400">Choose Photo or Video (Gallery / Camera)</small>
+        <input type="file" id="file" accept="image/*,video/*">
+      </label>
+      <div id="preview" class="preview hidden"></div>
 
-    <h3>तुम्ही जोडलेले अतिरिक्त फेटे</h3>
-    <p style="font-size:13px;color:#666;">टीप: हे फेटे फक्त याच मोबाईल/ब्राउझरमध्ये दिसतात. सर्व ग्राहकांना दिसण्यासाठी products.json मध्ये जोडा. फोटो images फोल्डरमध्ये असावा.</p>
-    <div id="adminItemsList"></div>
+      <label for="title">फेट्याचे नाव / Feta Name</label>
+      <input type="text" id="title" maxlength="120" placeholder="उदा. शाही मरून रजवाडी फेटा" required>
 
-    <button onclick="resetDefaults()" style="background: #555; margin-top: 15px;">जोडलेले फेटे काढा</button>
-  </div>
+      <label for="desc">माहिती / किंमत <small>(Update / Price note — optional)</small></label>
+      <textarea id="desc" maxlength="500" placeholder="उदा. ₹२००० पासून • लग्नसराई ऑफर सुरू"></textarea>
 
-  <script>
-    const ADMIN_KEY = "1234"; // तुमचा पासवर्ड (तुम्ही बदलू शकता)
+      <div class="progress" id="bar"><div id="barFill"></div></div>
+      <div class="pct" id="pct"></div>
 
-    function login() {
-      const pass = document.getElementById("adminPass").value;
-      if (pass === ADMIN_KEY) {
-        document.getElementById("loginBox").style.display = "none";
-        document.getElementById("panelBox").style.display = "block";
-        loadAdminItems();
-      } else {
-        alert("चुकीचा पासवर्ड!");
-      }
-    }
+      <button class="btn" id="uploadBtn" type="submit">⬆️ अपलोड करा / Upload</button>
+      <div id="upMsg" class="msg"></div>
+    </form>
+  </section>
 
-    function autoNameFromFilename(filename) {
-      let name = filename.replace(/\.[^/.]+$/, ""); // extension काढणे
-      name = name.replace(/[-_]/g, " "); // dash चे स्पेस करणे
-      return "शाही फेटा - " + name;
-    }
+  <section class="box">
+    <h2>जुने पोस्ट / Existing Posts</h2>
+    <div id="list"><div class="state">लोड होत आहे…</div></div>
+  </section>
+</div>
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    }
+<script src="config.js"></script>
+<script>
+(function () {
+  const C = window.APP_CONFIG;
+  const $ = id => document.getElementById(id);
+  const show = (id, on) => $(id).classList.toggle("hidden", !on);
 
-    function getProducts() {
-      const saved = localStorage.getItem("nk_products");
-      if (saved) return JSON.parse(saved);
-      return [];
-    }
+  if (!window.isConfigured()) { show("cfgWarn", true); return; }
+  const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
 
-    function loadAdminItems() {
-      const list = document.getElementById("adminItemsList");
-      list.innerHTML = "";
-      const products = getProducts();
-      products.forEach((p, idx) => {
-        const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `
-          <div>
-            <strong>${esc(p.name)}</strong><br>
-            <small>किंमत: ${esc(p.price)} | फोटो: ${esc(p.image)}</small>
-          </div>
-          <button class="del-btn" onclick="deleteItem(${idx})">हटवा</button>
-        `;
-        list.appendChild(row);
+  function msg(id, text, kind) {
+    const m = $(id); m.textContent = text || ""; m.className = "msg" + (text ? " " + kind : "");
+  }
+
+  /* ---------- Auth (NO sign-up anywhere: admins are created in Supabase dashboard) ---------- */
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); msg("loginMsg", "");
+    $("loginBtn").disabled = true;
+    const { error } = await sb.auth.signInWithPassword({
+      email: $("email").value.trim(), password: $("password").value
+    });
+    $("loginBtn").disabled = false;
+    if (error) msg("loginMsg", "लॉगिन अयशस्वी: ईमेल किंवा पासवर्ड चुकीचा. / Invalid email or password.", "err");
+  });
+
+  $("logoutBtn").addEventListener("click", () => sb.auth.signOut());
+
+  function applySession(session) {
+    show("loginView", !session);
+    show("dashView", !!session);
+    if (session) { $("who").textContent = "👤 " + session.user.email; loadList(); }
+    else { $("password").value = ""; }
+  }
+  sb.auth.getSession().then(({ data }) => applySession(data.session));
+  sb.auth.onAuthStateChange((_evt, session) => applySession(session));
+
+  /* ---------- File picking + preview ---------- */
+  let chosen = null;
+  $("file").addEventListener("change", e => {
+    const f = e.target.files[0]; chosen = null; $("preview").innerHTML = ""; show("preview", false);
+    msg("upMsg", "");
+    if (!f) return;
+    const isVid = f.type.startsWith("video/"), isImg = f.type.startsWith("image/");
+    if (!isVid && !isImg) return msg("upMsg", "फक्त फोटो किंवा व्हिडिओ निवडा. / Photo or video only.", "err");
+    const mb = f.size / 1048576, limit = isVid ? C.MAX_VIDEO_MB : C.MAX_IMAGE_MB;
+    if (mb > limit) return msg("upMsg", "फाईल मोठी आहे (" + mb.toFixed(1) + " MB). कमाल " + limit + " MB. / File too large.", "err");
+    chosen = f;
+    const url = URL.createObjectURL(f);
+    const node = document.createElement(isVid ? "video" : "img");
+    node.src = url; if (isVid) { node.controls = true; node.muted = true; node.playsInline = true; }
+    $("preview").appendChild(node); show("preview", true);
+  });
+
+  /* ---------- Cloudinary unsigned upload with live progress (XHR gives upload progress) ---------- */
+  function uploadToCloudinary(file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      // "auto" lets Cloudinary detect image vs video
+      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + C.CLOUDINARY_CLOUD_NAME + "/auto/upload");
+      xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
+      xhr.onload = () => {
+        let res = {}; try { res = JSON.parse(xhr.responseText); } catch (_) {}
+        if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) resolve(res);
+        else reject(new Error((res.error && res.error.message) || "Cloudinary upload failed"));
+      };
+      xhr.onerror = () => reject(new Error("Network error"));
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", C.CLOUDINARY_UPLOAD_PRESET);
+      xhr.send(fd);
+    });
+  }
+
+  $("uploadForm").addEventListener("submit", async e => {
+    e.preventDefault(); msg("upMsg", "");
+    if (!chosen) return msg("upMsg", "आधी फोटो / व्हिडिओ निवडा. / Please choose a file first.", "err");
+    const title = $("title").value.trim();
+    if (!title) return msg("upMsg", "फेट्याचे नाव टाका. / Enter the Feta name.", "err");
+
+    $("uploadBtn").disabled = true;
+    show("bar", true); $("bar").style.display = "block"; $("pct").style.display = "block";
+    $("barFill").style.width = "0%"; $("pct").textContent = "0%";
+
+    try {
+      const up = await uploadToCloudinary(chosen, p => {
+        $("barFill").style.width = p + "%";
+        $("pct").textContent = p < 100 ? "अपलोड होत आहे… " + p + "%" : "प्रक्रिया सुरू आहे… / Processing…";
       });
+
+      const { error } = await sb.from("feta_posts").insert({
+        feta_title: title,
+        description_update: $("desc").value.trim() || null,
+        media_url: up.secure_url,                                   // secure_url from Cloudinary
+        media_type: up.resource_type === "video" ? "video" : "image" // 'image' | 'video'
+        // created_at is filled automatically by the database (default now())
+      });
+      if (error) throw error;
+
+      msg("upMsg", "✅ यशस्वीरित्या अपलोड झाले! / Uploaded successfully.", "ok");
+      $("uploadForm").reset(); chosen = null; $("preview").innerHTML = ""; show("preview", false);
+      loadList();
+    } catch (err) {
+      msg("upMsg", "❌ त्रुटी / Error: " + err.message, "err");
+    } finally {
+      $("uploadBtn").disabled = false;
+      setTimeout(() => { $("bar").style.display = "none"; $("pct").style.display = "none"; }, 1500);
     }
+  });
 
-    function addProduct() {
-      const photo = document.getElementById("photoName").value.trim();
-      let name = document.getElementById("itemName").value.trim();
-      const price = document.getElementById("itemPrice").value.trim() || "ऑर्डरनुसार";
+  /* ---------- List + Delete ---------- */
+  async function loadList() {
+    const box = $("list");
+    const { data, error } = await sb.from("feta_posts")
+      .select("id,feta_title,media_url,media_type,created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    box.innerHTML = "";
+    if (error) { box.innerHTML = '<div class="msg err">यादी लोड झाली नाही. / Could not load list.</div>'; return; }
+    if (!data.length) { box.innerHTML = '<div class="state">अजून पोस्ट नाहीत. / No posts yet.</div>'; return; }
 
-      if (!photo) {
-        alert("कृपया फोटोचे नाव टाका!");
-        return;
-      }
+    data.forEach(p => {
+      const row = document.createElement("div"); row.className = "row";
 
-      if (!name) {
-        name = autoNameFromFilename(photo);
-      }
+      const th = document.createElement("img"); th.className = "thumb"; th.alt = ""; th.loading = "lazy";
+      th.src = p.media_type === "video"
+        ? optimizeUrl(p.media_url, "video", { poster: true, width: 160 })
+        : optimizeUrl(p.media_url, "image", { width: 160, mark: false });
 
-      const products = getProducts();
-      products.unshift({ name, price, image: photo, category: document.getElementById("itemCategory").value });
-      localStorage.setItem("nk_products", JSON.stringify(products));
+      const meta = document.createElement("div"); meta.className = "meta";
+      const b = document.createElement("b"); b.textContent = (p.media_type === "video" ? "🎬 " : "🖼️ ") + p.feta_title;
+      const s = document.createElement("span");
+      s.textContent = new Date(p.created_at).toLocaleDateString("mr-IN", { day: "numeric", month: "short", year: "numeric" });
+      meta.append(b, s);
 
-      document.getElementById("photoName").value = "";
-      document.getElementById("itemName").value = "";
-      document.getElementById("itemPrice").value = "";
+      const del = document.createElement("button"); del.className = "del"; del.type = "button";
+      del.textContent = "🗑 Delete";
+      del.addEventListener("click", () => removePost(p, del));
 
-      alert("फेटा यशस्वीरीत्या जोडला गेला!");
-      loadAdminItems();
+      row.append(th, meta, del); box.appendChild(row);
+    });
+  }
+
+  async function removePost(p, btn) {
+    if (!confirm("हे पोस्ट कायमचे डिलीट करायचे? / Delete this post permanently?\n\n" + p.feta_title)) return;
+    btn.disabled = true;
+    const { data, error } = await sb.from("feta_posts").delete().eq("id", p.id).select("id");
+    if (error || !data || !data.length) {
+      btn.disabled = false;
+      alert("डिलीट करता आले नाही. / Delete failed." + (error ? "\n" + error.message : ""));
+      return;
     }
+    loadList();
+  }
 
-    function deleteItem(index) {
-      if (confirm("हा फेटा खरोखर हटवायचा आहे का?")) {
-        const products = getProducts();
-        products.splice(index, 1);
-        localStorage.setItem("nk_products", JSON.stringify(products));
-        loadAdminItems();
-      }
-    }
-
-    function resetDefaults() {
-      if (confirm("सर्व बदल काढून मूळ यादी परत आणायची आहे का?")) {
-        localStorage.removeItem("nk_products");
-        loadAdminItems();
-      }
-    }
-  </script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();
+</script>
 </body>
 </html>
