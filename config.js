@@ -4,24 +4,24 @@
    ============================================================ */
 window.APP_CONFIG = {
   // 1) Supabase → Project Settings → API
-  SUPABASE_URL: "https://ojgliaraeocycwzydsmr.supabase.co/rest/v1/",            // e.g. https://abcdxyz.supabase.co
-  SUPABASE_ANON_KEY: "sb_publishable_AjbDD0eKRVaIqECAIq3PBA_SNQEeTqX",  // the "anon / public" key (NOT service_role!)
+  SUPABASE_URL: "https://ojgliaraeocycwzydsmr.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_AjbDD0eKRVaIqECAIq3PBA_SNQEeTqX",
 
   // 2) Cloudinary → Dashboard + Settings → Upload → Upload presets
   CLOUDINARY_CLOUD_NAME: "rspaniyx",
-  CLOUDINARY_UPLOAD_PRESET: "417927399162166", // must be an UNSIGNED preset
+  CLOUDINARY_UPLOAD_PRESET: "fetawala.photo",
 
   // 3) Business details
   BUSINESS_NAME: "नंदकुमार फेटेवाले",
-  WHATSAPP_NUMBER: "919766114461",   // country code + number, no "+" or spaces
+  WHATSAPP_NUMBER: "919766114461",
   PHONE_DISPLAY: "9766114461",
   LOCATION_TEXT: "आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोली",
 
   // 4) Photo watermark (applied on delivery by Cloudinary; original is untouched)
   ENABLE_WATERMARK: true,
-  WATERMARK_TEXT: "Nandkumar Fetewale",   // keep English letters; avoid commas
+  WATERMARK_TEXT: "Nandkumar Fetewale",
 
-  // 5) Upload limits (Cloudinary free plan: 10 MB image, 100 MB video)
+  // 5) Upload limits
   MAX_IMAGE_MB: 10,
   MAX_VIDEO_MB: 100
 };
@@ -33,14 +33,6 @@ window.isConfigured = function () {
     .some(v => !v || String(v).startsWith("YOUR_"));
 };
 
-/**
- * Build an optimized Cloudinary delivery URL from the stored secure_url.
- *  Photos : e_improve (auto colour/brightness) + optional text watermark + f_auto + q_auto
- *  Videos : q_auto + f_auto (mobile-friendly streaming), width capped at 720px
- *  opts.width  -> max width in px
- *  opts.poster -> for videos: return a JPG thumbnail of the first frame
- *  opts.mark   -> false to skip the watermark (e.g. for tiny admin thumbnails)
- */
 window.optimizeUrl = function (url, type, opts) {
   opts = opts || {};
   if (!url || url.indexOf("/upload/") === -1) return url;
