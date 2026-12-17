@@ -1,15 +1,28 @@
 /* sw.js — basic offline support.
    Bump CACHE_VERSION whenever you change any file below so phones pick up the update. */
-const CACHE_VERSION = "feta-v1";
+const CACHE_VERSION = "feta-v3";
 const SHELL = [
-  "./", "index.html", "admin.html", "feta.css", "config.js",
-  "manifest.json", "icon-192.png", "icon-512.png"
+  "./",
+  "index.html",
+  "admin.html",
+  "style.css",
+  "feta.css",
+  "script.js",
+  "config.js",
+  "products.json",
+  "manifest.json",
+  "icon-192.png",
+  "icon-512.png"
 ];
 const MEDIA_CACHE = "feta-media-v1";
 const MEDIA_MAX = 60;
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE_VERSION)
+      .then(c => c.addAll(SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {
@@ -49,8 +62,8 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Supabase JS library from CDN: cache-first so the app shell opens offline
-  if (url.hostname === "cdn.jsdelivr.net") {
+  // Supabase JS library & FontAwesome from CDN: cache-first so the app shell opens offline
+  if (url.hostname === "cdn.jsdelivr.net" || url.hostname === "cdnjs.cloudflare.com") {
     e.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
         const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put(req, copy)); return res;
