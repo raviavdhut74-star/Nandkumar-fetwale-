@@ -4,12 +4,12 @@
    ============================================================ */
 window.APP_CONFIG = {
   // 1) Supabase → Project Settings → API
-  SUPABASE_URL: "YOUR_SUPABASE_URL",            // e.g. https://abcdxyz.supabase.co
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",  // the "anon / public" key (NOT service_role!)
+  SUPABASE_URL: "https://ojgliaraeocycwzydsmr.supabase.co/rest/v1/",            // e.g. https://abcdxyz.supabase.co
+  SUPABASE_ANON_KEY: "sb_publishable_AjbDD0eKRVaIqECAIq3PBA_SNQEeTqX",  // the "anon / public" key (NOT service_role!)
 
   // 2) Cloudinary → Dashboard + Settings → Upload → Upload presets
-  CLOUDINARY_CLOUD_NAME: "YOUR_CLOUDINARY_CLOUD_NAME",
-  CLOUDINARY_UPLOAD_PRESET: "YOUR_CLOUDINARY_UPLOAD_PRESET", // must be an UNSIGNED preset
+  CLOUDINARY_CLOUD_NAME: "rspaniyx",
+  CLOUDINARY_UPLOAD_PRESET: "417927399162166", // must be an UNSIGNED preset
 
   // 3) Business details
   BUSINESS_NAME: "नंदकुमार फेटेवाले",
