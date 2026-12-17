@@ -1,9 +1,10 @@
-/* sw.js — basic offline support.
-   Bump CACHE_VERSION whenever you change any file below so phones pick up the update. */
-const CACHE_VERSION = "feta-v3";
+const CACHE_VERSION = "feta-v4";
 const SHELL = [
   "./",
   "index.html",
+  "products.html",
+  "gallery.html",
+  "contact.html",
   "admin.html",
   "style.css",
   "feta.css",
@@ -11,8 +12,8 @@ const SHELL = [
   "config.js",
   "products.json",
   "manifest.json",
-  "icon-192.png",
-  "icon-512.png"
+  "icon-192_3.png",
+  "icon-512_3.png"
 ];
 const MEDIA_CACHE = "feta-media-v1";
 const MEDIA_MAX = 60;
@@ -40,13 +41,11 @@ async function trim(cacheName, max) {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || req.headers.has("range")) return;     // never touch video range requests
+  if (req.method !== "GET" || req.headers.has("range")) return;
   const url = new URL(req.url);
 
-  // Never cache Supabase (data + auth) — always live
   if (url.hostname.endsWith("supabase.co")) return;
 
-  // Cloudinary images: show cached copy fast, refresh in background (videos are not cached)
   if (url.hostname === "res.cloudinary.com") {
     if (url.pathname.includes("/video/")) return;
     e.respondWith(
@@ -62,7 +61,6 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Supabase JS library & FontAwesome from CDN: cache-first so the app shell opens offline
   if (url.hostname === "cdn.jsdelivr.net" || url.hostname === "cdnjs.cloudflare.com") {
     e.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
@@ -72,7 +70,6 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Own files: network-first (so edits show up), fall back to cache offline
   if (url.origin === location.origin) {
     e.respondWith(
       fetch(req).then(res => {
