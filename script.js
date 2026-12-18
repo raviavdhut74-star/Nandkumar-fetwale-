@@ -261,7 +261,7 @@ const i18n = {
   mr: {
     shopTitle: "नंदकुमार फेटेवाले",
     tagline: "शाही व पारंपारिक फेटे आणि नवरदेव स्पेशल मेकअप",
-    owner: "प्रो.प्रा. गायकवाड | 📍 घोडा, ता. कळमनुरी, जि. हिंगोली",
+    owner: "प्रो.प्रा. गायकवाड | 📍 आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोलीी",
     heroTitle: "लग्नसराई, सण-उत्सव आणि शुभकार्यासाठी फेटे उपलब्ध!",
     heroSub: "नवरदेवाचा स्पेशल मेकअप व फेटा प्रत्यक्ष जागेवर येऊन बांधून मिळेल.",
     heroBtn: "आमची उत्पादने पहा",
@@ -312,7 +312,7 @@ const i18n = {
   hi: {
     shopTitle: "नंदकुमार फेंटेवाले",
     tagline: "शाही और पारंपरिक फेंटे तथा दूल्हा स्पेशल मेकअप",
-    owner: "प्रो. गायकवाड़ | 📍 घोडा, ता. कळमनुरी, जि. हिंगोली",
+    owner: "प्रो. गायकवाड़ | 📍अखाड़ा बालापुर, ता. कलमनुरी, जि. हिंगोली",
     heroTitle: "शादी-ब्याह, त्योहारों और शुभ अवसरों के लिए फेंटे उपलब्ध!",
     heroSub: "दूल्हे का स्पेशल मेकअप और फेंटा मौके पर आकर बांधकर मिलेगा।",
     heroBtn: "हमारे उत्पाद देखें",
@@ -363,7 +363,7 @@ const i18n = {
   en: {
     shopTitle: "Nandkumar Fetewale",
     tagline: "Royal & Traditional Turbans | Groom Special Makeup",
-    owner: "Prop. Gaikwad | 📍 Ghoda, Tal. Kalamnuri, Dist. Hingoli",
+    owner: "Prop. Gaikwad | 📍 Akhada Balapur, Tal. Kalamnuri, Dist. Hingoli",
     heroTitle: "Turbans (Fetas) Available for Weddings & Special Occasions!",
     heroSub: "Special groom makeup and on-site turban tying service available.",
     heroBtn: "View Our Products",
@@ -414,7 +414,7 @@ const i18n = {
   te: {
     shopTitle: "నందకుమార్ ఫేటేవాలే",
     tagline: "రాచరిక & సంప్రదాయ ఫేటాలు మరియు పెళ్లికొడుకు స్పెషల్ మేకప్",
-    owner: "ప్రొ. గాయక్వాడ్ | 📍 ఘోడా, తా. కలమ్నూరి, జి. హింగోలి",
+    owner: "ప్రొ. గాయక్వాడ్ | 📍అఖాడా బాలాపూర్, తా. కలమ్నూరి, జి. హింగోలి",
     heroTitle: "వివాహాలు, పండుగలు మరియు శుభకార్యాల కోసం ఫేటాలు లభించును!",
     heroSub: "పెళ్లికొడుకు స్పెషల్ మేకప్ మరియు ఫేటా నేరుగా వేదిక వద్దకే వచ్చి కట్టబడును.",
     heroBtn: "మా ఉత్పత్తులను చూడండి",
