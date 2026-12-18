@@ -1,4 +1,4 @@
-const CACHE_VERSION = "feta-v5";
+const CACHE_VERSION = "feta-v6";
 const SHELL = [
   "./",
   "index.html",

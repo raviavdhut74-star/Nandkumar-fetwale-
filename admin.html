@@ -11,6 +11,18 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="feta.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  input[type=number]{width:100%;padding:12px;border:1.5px solid #e6d3a8;border-radius:10px;font-size:1rem;background:#fffdf7}
+  .auto-note{font-size:.78rem;color:#2e7d32;margin-top:4px}
+  .price-row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f1e6d0}
+  .price-row .thumb{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#eee;flex:none}
+  .price-row .meta{flex:1;min-width:0;font-size:.85rem;font-weight:700}
+  .price-row .meta span{display:block;font-weight:400;font-size:.72rem;color:#888}
+  .price-row input[type=number]{width:96px;padding:8px;flex:none}
+  .save-btn{background:#2e7d32;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-weight:700;font-size:.85rem;flex:none}
+  .save-btn:disabled{opacity:.6}
+  .price-search{margin-bottom:8px}
+</style>
 </head>
 <body>
 
@@ -60,11 +72,15 @@
       </label>
       <div id="preview" class="preview hidden"></div>
 
-      <label for="title">फेट्याचे नाव / Feta Name</label>
+      <label for="title">फेट्याचे नाव / Feta Name <small>(फोटोवरून आपोआप भरले जाते — बदलता येते)</small></label>
       <input type="text" id="title" maxlength="120" placeholder="उदा. शाही मरून रजवाडी फेटा" required>
+      <div class="auto-note hidden" id="autoNote">✨ फोटोवरून नाव व माहिती आपोआप भरली आहे. हवे तर बदला.</div>
 
-      <label for="desc">माहिती / किंमत <small>(Update / Price note — optional)</small></label>
-      <textarea id="desc" maxlength="500" placeholder="उदा. ₹२००० पासून • लग्नसराई ऑफर सुरू"></textarea>
+      <label for="desc">माहिती / Description <small>(आपोआप भरले जाते — बदलता येते)</small></label>
+      <textarea id="desc" maxlength="500" placeholder="उदा. लग्नसराई ऑफर सुरू"></textarea>
+
+      <label for="price">किंमत ₹ / Price <small>(० = "किंमतीसाठी संपर्क करा")</small></label>
+      <input type="number" id="price" min="0" step="1" inputmode="numeric" placeholder="उदा. 2000">
 
       <div class="progress" id="bar"><div id="barFill"></div></div>
       <div class="pct" id="pct"></div>
@@ -72,6 +88,13 @@
       <button class="btn" id="uploadBtn" type="submit">⬆️ अपलोड करा / Upload</button>
       <div id="upMsg" class="msg"></div>
     </form>
+  </section>
+
+  <section class="box">
+    <h2>💰 फेट्यांच्या किमती बदला / Edit Prices</h2>
+    <p style="font-size:.8rem;color:#777;margin-bottom:8px">फक्त ॲडमिन किंमत बदलू शकतो. किंमत बदलून <b>सेव्ह</b> दाबा — वेबसाइटवर लगेच दिसेल. ० = "किंमतीसाठी संपर्क करा".</p>
+    <input type="text" id="priceSearch" class="price-search" placeholder="फेटा शोधा…">
+    <div id="priceList"><div class="state">लोड होत आहे…</div></div>
   </section>
 
   <section class="box">
@@ -131,7 +154,76 @@
     const node = document.createElement(isVid ? "video" : "img");
     node.src = url; if (isVid) { node.controls = true; node.muted = true; node.playsInline = true; }
     $("preview").appendChild(node); show("preview", true);
+    autoFill(node, isVid);
   });
+
+  /* ---------- फोटोवरून आपोआप नाव + माहिती ---------- */
+  const PALETTE = [
+    ["लाल","Red",[200,30,40]],["गडद लाल","Dark Red",[140,15,25]],["मरून","Maroon",[110,20,40]],
+    ["रानी पिंक","Rani Pink",[225,40,120]],["गुलाबी","Pink",[245,150,185]],["बेबी पिंक","Baby Pink",[250,205,220]],
+    ["केशरी","Saffron",[240,130,20]],["मोहरी पिवळा","Mustard",[215,165,25]],["पिवळा","Yellow",[250,225,50]],
+    ["सोनेरी","Golden",[200,160,80]],["पीच","Peach",[250,190,150]],["क्रीम","Cream",[245,235,205]],
+    ["पांढरा","White",[245,245,245]],["सिल्व्हर","Silver",[190,195,200]],["राखाडी","Grey",[130,130,130]],
+    ["काळा","Black",[25,25,25]],["तपकिरी","Brown",[120,75,45]],
+    ["हिरवा","Green",[30,140,60]],["पुदिना हिरवा","Mint Green",[165,225,200]],["गडद हिरवा","Dark Green",[20,80,45]],
+    ["आकाशी निळा","Sky Blue",[130,195,235]],["निळा","Blue",[30,80,190]],["नेव्ही निळा","Navy Blue",[20,35,90]],
+    ["जांभळा","Purple",[110,50,150]],["हलका जांभळा","Light Purple",[190,160,220]]
+  ];
+  const STYLE = ["शाही","रजवाडी","डिझायनर","खास","आकर्षक"];
+
+  function colorOf(el, isVid) {
+    return new Promise(resolve => {
+      const run = () => {
+        try {
+          const w = isVid ? el.videoWidth : el.naturalWidth, h = isVid ? el.videoHeight : el.naturalHeight;
+          if (!w || !h) return resolve(null);
+          const S = 48, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+          const ctx = cv.getContext("2d");
+          // मधला भाग (फेटा सहसा मध्यभागी/वरती असतो) जास्त वजन
+          ctx.drawImage(el, w * 0.15, h * 0.05, w * 0.7, h * 0.7, 0, 0, S, S);
+          const px = ctx.getImageData(0, 0, S, S).data;
+          const score = new Array(PALETTE.length).fill(0);
+          for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+            const i = (y * S + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+            const dx = x / S - 0.5, dy = y / S - 0.4, wgt = (0.4 + sat * 1.6) * (1.2 - Math.min(1, Math.hypot(dx, dy)));
+            let best = 0, bd = 1e9;
+            for (let k = 0; k < PALETTE.length; k++) {
+              const c = PALETTE[k][2], d = (r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2;
+              if (d < bd) { bd = d; best = k; }
+            }
+            score[best] += wgt;
+          }
+          let top = 0; score.forEach((v, k) => { if (v > score[top]) top = k; });
+          resolve(PALETTE[top]);
+        } catch (_) { resolve(null); }
+      };
+      if (isVid) {
+        const go = () => { el.currentTime = Math.min(0.5, (el.duration || 1) / 2); el.addEventListener("seeked", run, { once: true }); };
+        if (el.readyState >= 1) go(); else el.addEventListener("loadedmetadata", go, { once: true });
+      } else if (el.complete && el.naturalWidth) run();
+      else el.addEventListener("load", run, { once: true });
+    });
+  }
+
+  let titleTouched = false, descTouched = false;
+  $("title").addEventListener("input", () => { titleTouched = true; });
+  $("desc").addEventListener("input", () => { descTouched = true; });
+
+  async function autoFill(el, isVid) {
+    const c = await colorOf(el, isVid);
+    if (!c) return;
+    const [mr, en] = c, style = STYLE[Math.floor(Math.random() * STYLE.length)];
+    let filled = false;
+    if (!titleTouched || !$("title").value.trim()) {
+      $("title").value = style + " " + mr + " फेटा (" + en + " Feta)"; filled = true;
+    }
+    if (!descTouched || !$("desc").value.trim()) {
+      $("desc").value = mr + " रंगाचा " + style + " फेटा — लग्न, साखरपुडा व शुभकार्यासाठी खास. " +
+        "नवरदेवासाठी जागेवर येऊन बांधून मिळेल."; filled = true;
+    }
+    show("autoNote", filled);
+  }
 
   function uploadToCloudinary(file, onProgress) {
     return new Promise((resolve, reject) => {
@@ -171,12 +263,13 @@
         feta_title: title,
         description_update: $("desc").value.trim() || null,
         media_url: up.secure_url,
-        media_type: up.resource_type === "video" ? "video" : "image"
+        media_type: up.resource_type === "video" ? "video" : "image",
+        price: Math.max(0, parseInt($("price").value, 10) || 0)
       });
       if (error) throw error;
 
       msg("upMsg", "✅ यशस्वीरित्या अपलोड झाले! / Uploaded successfully.", "ok");
-      $("uploadForm").reset(); chosen = null; $("preview").innerHTML = ""; show("preview", false);
+      $("uploadForm").reset(); titleTouched = descTouched = false; show("autoNote", false); chosen = null; $("preview").innerHTML = ""; show("preview", false);
       loadList();
     } catch (err) {
       msg("upMsg", "❌ त्रुटी / Error: " + err.message, "err");
@@ -189,8 +282,9 @@
   async function loadList() {
     const box = $("list");
     const { data, error } = await sb.from("feta_posts")
-      .select("id,feta_title,media_url,media_type,created_at")
+      .select("id,feta_title,media_url,media_type,created_at,price")
       .order("created_at", { ascending: false }).limit(100);
+    if (!error) loadPrices(data);
     box.innerHTML = "";
     if (error) { box.innerHTML = '<div class="msg err">यादी लोड झाली नाही. / Could not load list.</div>'; return; }
     if (!data.length) { box.innerHTML = '<div class="state">अजून पोस्ट नाहीत. / No posts yet.</div>'; return; }
@@ -206,7 +300,8 @@
       const meta = document.createElement("div"); meta.className = "meta";
       const b = document.createElement("b"); b.textContent = (p.media_type === "video" ? "🎬 " : "🖼️ ") + p.feta_title;
       const s = document.createElement("span");
-      s.textContent = new Date(p.created_at).toLocaleDateString("mr-IN", { day: "numeric", month: "short", year: "numeric" });
+      s.textContent = new Date(p.created_at).toLocaleDateString("mr-IN", { day: "numeric", month: "short", year: "numeric" }) +
+        (Number(p.price) > 0 ? " • ₹" + p.price : "");
       meta.append(b, s);
 
       const del = document.createElement("button"); del.className = "del"; del.type = "button";
@@ -215,6 +310,64 @@
 
       row.append(th, meta, del); box.appendChild(row);
     });
+  }
+
+  /* ---------- किंमत एडिट (फक्त लॉगिन केलेला ॲडमिन) ---------- */
+  let priceItems = [];
+  async function loadPrices(posts) {
+    const box = $("priceList");
+    let base = [];
+    try { const r = await fetch("products.json", { cache: "no-cache" }); if (r.ok) base = await r.json(); } catch (_) {}
+    const ov = {};
+    const pr = await sb.from("feta_prices").select("product_id,price");
+    if (!pr.error && pr.data) pr.data.forEach(r => ov[String(r.product_id)] = Number(r.price) || 0);
+
+    priceItems = [];
+    (posts || []).forEach(p => priceItems.push({
+      kind: "post", key: p.id, name: p.feta_title, price: Number(p.price) || 0,
+      thumb: p.media_type === "video" ? optimizeUrl(p.media_url, "video", { poster: true, width: 120 }) : optimizeUrl(p.media_url, "image", { width: 120, mark: false })
+    }));
+    base.forEach(p => priceItems.push({
+      kind: "static", key: String(p.id), name: p.name,
+      price: Object.prototype.hasOwnProperty.call(ov, String(p.id)) ? ov[String(p.id)] : (Number(p.price) || 0),
+      thumb: p.image
+    }));
+    renderPrices();
+  }
+
+  function renderPrices() {
+    const box = $("priceList"), q = $("priceSearch").value.trim().toLowerCase();
+    box.innerHTML = "";
+    const list = priceItems.filter(i => !q || i.name.toLowerCase().includes(q));
+    if (!list.length) { box.innerHTML = '<div class="state">काही सापडले नाही.</div>'; return; }
+    list.forEach(it => {
+      const row = document.createElement("div"); row.className = "price-row";
+      const th = document.createElement("img"); th.className = "thumb"; th.alt = ""; th.loading = "lazy"; th.src = it.thumb;
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = it.name;
+      const sp = document.createElement("span"); sp.textContent = it.kind === "post" ? "नवीन पोस्ट" : "जुना फेटा"; meta.appendChild(sp);
+      const inp = document.createElement("input"); inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.inputMode = "numeric";
+      inp.value = it.price; inp.setAttribute("aria-label", "Price");
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "save-btn"; btn.textContent = "सेव्ह";
+      btn.addEventListener("click", () => savePrice(it, inp, btn));
+      row.append(th, meta, inp, btn); box.appendChild(row);
+    });
+  }
+  $("priceSearch").addEventListener("input", renderPrices);
+
+  async function savePrice(it, inp, btn) {
+    const val = Math.max(0, parseInt(inp.value, 10) || 0);
+    btn.disabled = true; const old = btn.textContent; btn.textContent = "…";
+    let error;
+    if (it.kind === "post") {
+      ({ error } = await sb.from("feta_posts").update({ price: val }).eq("id", it.key));
+    } else {
+      ({ error } = await sb.from("feta_prices").upsert({ product_id: it.key, price: val, updated_at: new Date().toISOString() }));
+    }
+    btn.disabled = false;
+    if (error) { btn.textContent = old; alert("किंमत सेव्ह झाली नाही. / Save failed.\n" + error.message + "\n\n(schema_price_update.sql Supabase मध्ये Run केले का?)"); return; }
+    it.price = val; inp.value = val; btn.textContent = "✅ झाले";
+    setTimeout(() => { btn.textContent = "सेव्ह"; }, 1500);
   }
 
   async function removePost(p, btn) {

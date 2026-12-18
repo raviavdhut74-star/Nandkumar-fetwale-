@@ -261,7 +261,7 @@ const i18n = {
   mr: {
     shopTitle: "नंदकुमार फेटेवाले",
     tagline: "शाही व पारंपारिक फेटे आणि नवरदेव स्पेशल मेकअप",
-    owner: "प्रो.प्रा. गायकवाड | 📍 आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोलीी",
+    owner: "प्रो.प्रा. गायकवाड | 📍 आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोली",
     heroTitle: "लग्नसराई, सण-उत्सव आणि शुभकार्यासाठी फेटे उपलब्ध!",
     heroSub: "नवरदेवाचा स्पेशल मेकअप व फेटा प्रत्यक्ष जागेवर येऊन बांधून मिळेल.",
     heroBtn: "आमची उत्पादने पहा",
@@ -295,7 +295,7 @@ const i18n = {
     lblQty: "अंदाजे किती फेटे हवे आहेत?",
     bookSubmitBtn: "WhatsApp वर बुकिंग पाठवा",
     contactTitle: "संपर्क केंद्र",
-    address: '<i class="fas fa-map-marker-alt"></i> पत्ता: घोडा, ता. कळमनुरी, जि. हिंगोली',
+    address: '<i class="fas fa-map-marker-alt"></i> पत्ता: आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोली',
     phoneLabel: "संपर्क:",
     waBtn: "WhatsApp वर संपर्क करा",
     mapBtn: "Google Map वर पत्ता पहा",
@@ -312,7 +312,7 @@ const i18n = {
   hi: {
     shopTitle: "नंदकुमार फेंटेवाले",
     tagline: "शाही और पारंपरिक फेंटे तथा दूल्हा स्पेशल मेकअप",
-    owner: "प्रो. गायकवाड़ | 📍अखाड़ा बालापुर, ता. कलमनुरी, जि. हिंगोली",
+    owner: "प्रो. गायकवाड़ | 📍 आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोली",
     heroTitle: "शादी-ब्याह, त्योहारों और शुभ अवसरों के लिए फेंटे उपलब्ध!",
     heroSub: "दूल्हे का स्पेशल मेकअप और फेंटा मौके पर आकर बांधकर मिलेगा।",
     heroBtn: "हमारे उत्पाद देखें",
@@ -346,7 +346,7 @@ const i18n = {
     lblQty: "लगभग कितने फेंटे चाहिए?",
     bookSubmitBtn: "WhatsApp पर बुकिंग भेजें",
     contactTitle: "संपर्क केंद्र",
-    address: '<i class="fas fa-map-marker-alt"></i> पता: घोडा, ता. कळमनुरी, जि. हिंगोली',
+    address: '<i class="fas fa-map-marker-alt"></i> पता: आखाडा बाळापूर, ता. कळमनुरी, जि. हिंगोली',
     phoneLabel: "संपर्क:",
     waBtn: "WhatsApp पर संपर्क करें",
     mapBtn: "Google Map पर पता देखें",
@@ -397,7 +397,7 @@ const i18n = {
     lblQty: "Approximate Number of Fetas:",
     bookSubmitBtn: "Send Booking on WhatsApp",
     contactTitle: "Contact Us",
-    address: '<i class="fas fa-map-marker-alt"></i> Address: Ghoda, Tal. Kalamnuri, Dist. Hingoli',
+    address: '<i class="fas fa-map-marker-alt"></i> Address: Akhada Balapur, Tal. Kalamnuri, Dist. Hingoli',
     phoneLabel: "Contact:",
     waBtn: "Contact on WhatsApp",
     mapBtn: "View on Google Maps",
@@ -448,7 +448,7 @@ const i18n = {
     lblQty: "సుమారుగా ఎన్ని ఫేటాలు కావాలి?",
     bookSubmitBtn: "WhatsApp లో బుకింగ్ పంపండి",
     contactTitle: "సంప్రదింపుల కేంద్రం",
-    address: '<i class="fas fa-map-marker-alt"></i> చిరునామా: ఘోడా, తా. కలమ్నూరి, జి. హింగోలి',
+    address: '<i class="fas fa-map-marker-alt"></i> చిరునామా: అఖాడా బాలాపూర్, తా. కలమ్నూరి, జి. హింగోలి',
     phoneLabel: "ఫోన్:",
     waBtn: "WhatsApp లో సంప్రదించండి",
     mapBtn: "Google Map లో చిరునామా చూడండి",
@@ -662,6 +662,7 @@ function setLanguage(lang) {
 }
 
 // Supabase लाइव्ह पोस्ट + जुने ३१ फेटे एकत्र लोड करणे
+let priceOverrides = {};
 async function loadProducts() {
   let livePosts = [];
 
@@ -669,9 +670,20 @@ async function loadProducts() {
     if (window.isConfigured && window.isConfigured() && window.supabase) {
       const C = window.APP_CONFIG;
       const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
-      const { data, error } = await sb.from("feta_posts")
-        .select("id,feta_title,description_update,media_url,media_type,created_at")
+      let { data, error } = await sb.from("feta_posts")
+        .select("id,feta_title,description_update,media_url,media_type,created_at,price")
         .order("created_at", { ascending: false });
+      if (error) {
+        // price column नसेल तर जुन्या पद्धतीने लोड करा
+        ({ data, error } = await sb.from("feta_posts")
+          .select("id,feta_title,description_update,media_url,media_type,created_at")
+          .order("created_at", { ascending: false }));
+      }
+      // admin ने बदललेल्या जुन्या ३१ फेट्यांच्या किमती
+      try {
+        const pr = await sb.from("feta_prices").select("product_id,price");
+        if (!pr.error && Array.isArray(pr.data)) pr.data.forEach(r => { priceOverrides[String(r.product_id)] = Number(r.price) || 0; });
+      } catch (e) {}
 
       if (!error && Array.isArray(data)) {
         livePosts = data.map(p => ({
@@ -679,7 +691,7 @@ async function loadProducts() {
           name: p.feta_title,
           category: "नवरदेव फेटा",
           description: p.description_update || "",
-          price: 0,
+          price: Number(p.price) || 0,
           image: p.media_type === "video"
             ? optimizeUrl(p.media_url, "video", { poster: true, width: 720 })
             : optimizeUrl(p.media_url, "image", { width: 800 }),
@@ -700,6 +712,9 @@ async function loadProducts() {
       if (Array.isArray(data) && data.length) base = data;
     }
   } catch (e) {}
+
+  base = base.map(p => Object.prototype.hasOwnProperty.call(priceOverrides, String(p.id))
+    ? Object.assign({}, p, { price: priceOverrides[String(p.id)] }) : p);
 
   allProducts = livePosts.concat(getExtraProducts()).concat(base);
   renderProducts();
