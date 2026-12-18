@@ -1,4 +1,4 @@
-const CACHE_VERSION = "feta-v4";
+const CACHE_VERSION = "feta-v5";
 const SHELL = [
   "./",
   "index.html",
@@ -12,8 +12,8 @@ const SHELL = [
   "config.js",
   "products.json",
   "manifest.json",
-  "icon-192_3.png",
-  "icon-512_3.png"
+  "icon-192.png",
+  "icon-512.png"
 ];
 const MEDIA_CACHE = "feta-media-v1";
 const MEDIA_MAX = 60;
